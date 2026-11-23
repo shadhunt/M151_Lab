@@ -34,6 +34,7 @@ class TiledPlayScene(Scene):
         self.entities  = EntityManager()
         self.show_hitboxes = False
         self._next_entity_id = 1
+        self._touching_stone = None   # the Stone the player overlaps this frame, or None
 
         tiled_map = TiledMap(LEVEL_TMJ)
 
@@ -105,7 +106,23 @@ class TiledPlayScene(Scene):
             self.entities.group("enemies"),
             on_hit=self._on_missile_hit_enemy,
         )
+
+        # Player vs stones. Reset every frame so the HUD clears the moment
+        # the vehicle moves off the stone.
+        previous = self._touching_stone
+        self._touching_stone = None
+        collision.check_groups(
+            self.entities.group("player"),
+            self.entities.group("obstacles"),
+            on_hit=self._on_player_hit_stone,
+        )
+        if self._touching_stone is not None and self._touching_stone is not previous:
+            print(f"Player collided with stone '{self._touching_stone.id}'")
+
         self.entities.purge_dead()
+
+    def _on_player_hit_stone(self, player, stone) -> None:
+        self._touching_stone = stone
 
     def _on_missile_hit_enemy(self, missile, enemy) -> None:
         missile.kill()
@@ -117,7 +134,7 @@ class TiledPlayScene(Scene):
         self.entities.draw(surface, self.camera, draw_order=["enemies", "player", "missiles"])
 
         if self.show_hitboxes:
-            for group in ("enemies", "player", "missiles"):
+            for group in ("enemies", "player", "missiles", "obstacles"):
                 collision.draw_debug_hitboxes(surface, self.camera, self.entities.group(group))
 
         self._draw_hud(surface)
@@ -128,6 +145,14 @@ class TiledPlayScene(Scene):
             f"({'on' if self.show_hitboxes else 'off'})   ESC quit",
             f"enemies remaining: {self.entities.count('enemies')}",
         ]
+        stone = self._touching_stone
+        if stone is not None:
+            lines.append(f"COLLISION: player hit stone '{stone.id}' "
+                         f"at ({int(stone.world_x)}, {int(stone.world_y)})")
+        else:
+            lines.append("collision: none")
+
         for i, line in enumerate(lines):
-            text = self.font.render(line, True, (255, 255, 255))
+            color = (255, 80, 80) if stone is not None and i == len(lines) - 1 else (255, 255, 255)
+            text = self.font.render(line, True, color)
             surface.blit(text, (8, 8 + i * 18))

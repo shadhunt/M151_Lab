@@ -17,7 +17,7 @@ class Player(Entity):
     def __init__(self, entity_id, world_x: float, world_y: float, frames: dict):
         draw_w = config.SPRITE_W * config.PLAYER_SCALE
         draw_h = config.SPRITE_H * config.PLAYER_SCALE
-        super().__init__(entity_id, world_x, world_y, frames)
+        super().__init__(entity_id, world_x, world_y, draw_w, draw_h)
 
         self.animator  = Animator(frames, direction=config.DOWN)
         self.direction = config.DOWN

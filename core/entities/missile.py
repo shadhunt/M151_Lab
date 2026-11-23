@@ -1,49 +1,46 @@
+"""
+Missile -- a full Entity, so it plugs into EntityManager and the
+collision system with no special-casing.
+
+It holds ONE Surface (already scaled, already facing the right way). The
+scene picks it from the shared {direction: Surface} dict, so every missile
+fired in the same direction shares the same image -- nothing is copied or
+rescaled per shot.
+"""
 import pygame
-from config.properties import COLORKEY, SCALE, SPRITE_W, SPRITE_H
-from config.analog_control_const import VELOCITY_MAP
 
-class Missile:
-    """
-    One missile travelling across the screen.
+from core.entities.entity import Entity
+from config import config
 
-    Position is stored as floats so sub-pixel movement stays accurate
-    even at high speed.  We only round to int when drawing.
+_DIAG = 0.707
+_VELOCITY_BY_DIRECTION = {
+    config.UP:         (0.0, -config.MISSILE_SPEED),
+    config.DOWN:       (0.0,  config.MISSILE_SPEED),
+    config.LEFT:       (-config.MISSILE_SPEED, 0.0),
+    config.RIGHT:      ( config.MISSILE_SPEED, 0.0),
+    config.UP_LEFT:    (-config.MISSILE_SPEED * _DIAG, -config.MISSILE_SPEED * _DIAG),
+    config.UP_RIGHT:   ( config.MISSILE_SPEED * _DIAG, -config.MISSILE_SPEED * _DIAG),
+    config.DOWN_LEFT:  (-config.MISSILE_SPEED * _DIAG,  config.MISSILE_SPEED * _DIAG),
+    config.DOWN_RIGHT: ( config.MISSILE_SPEED * _DIAG,  config.MISSILE_SPEED * _DIAG),
+}
 
-    Lifecycle:
-      1. Created at the tank's centre when SPACE is pressed.
-      2. Updated every frame: position += velocity * dt.
-      3. Removed from the list once it fully exits the window.
-    """
-    size = SPRITE_W * SCALE
-    half_size = size // 2
 
-    def __init__(self, x: float, y: float, direction: str, frames: dict):
-        self.x = x
-        self.y = y
-        self.vx, self.vy = VELOCITY_MAP[direction]
+class Missile(Entity):
+    def __init__(self, entity_id, world_x: float, world_y: float, direction: str, image: pygame.Surface):
+        size = config.SPRITE_W * config.MISSILE_SCALE
+        super().__init__(entity_id, world_x, world_y, size, size)
+        self.vx, self.vy = _VELOCITY_BY_DIRECTION[direction]
+        self.image = image
 
-        # Pre-scale the sprite once at creation so we don't rescale every frame.
-        raw = frames[direction]
-        self.image = pygame.transform.scale(raw, (SPRITE_W * SCALE, SPRITE_H * SCALE))
-        self.image.set_colorkey(COLORKEY)
-        self.size  = SPRITE_W * SCALE   # we'll use this for off-screen detection
+    def update(self, dt: float, map_w: int, map_h: int) -> None:
+        self.world_x += self.vx * dt
+        self.world_y += self.vy * dt
 
-    def update(self, dt: float):
-        """Move by velocity × elapsed seconds (frame-rate-independent)."""
-        self.x += self.vx * dt
-        self.y += self.vy * dt
+        # Kill once fully off the MAP (not just the camera's current view).
+        if (self.world_x + self.draw_w < 0 or self.world_x > map_w or
+                self.world_y + self.draw_h < 0 or self.world_y > map_h):
+            self.kill()
 
-    def is_outside_view(self, view_x: float, view_y: float, view_w: int, view_h: int) -> bool:
-        """True once the entire sprite has left the current camera view."""
-        return (self.x + Missile.size < view_x or self.x > view_x + view_w or
-                self.y + Missile.size < view_y or self.y > view_y + view_h)
-
-    def draw(self, screen: pygame.Surface, screen_x: float, screen_y: float):
-        screen.blit(self.image, (int(screen_x), int(screen_y)))
-    
-    def get_hitbox(self, screen: pygame.Surface, screen_x: float, screen_y: float) -> pygame.Rect:
-        hitbox = pygame.Rect(self.x + Missile.half_size - 5, self.y + Missile.half_size - 5, 10, 10)
-        debug_rect = pygame.Rect(int(screen_x) + Missile.half_size - 5, int(screen_y) + Missile.half_size - 5, 10, 10)
-        pygame.draw.rect(screen, (255, 0, 255), debug_rect, 2)
-        return hitbox
-
+    def draw(self, surface: pygame.Surface, camera) -> None:
+        screen_x, screen_y = camera.world_to_screen(self.world_x, self.world_y)
+        surface.blit(self.image, (int(screen_x), int(screen_y)))
