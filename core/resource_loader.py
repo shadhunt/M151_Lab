@@ -10,7 +10,7 @@ this one class.
 """
 import pygame
 
-from config.config import Config
+import config.config as config
 
 
 class ResourceLoader:
