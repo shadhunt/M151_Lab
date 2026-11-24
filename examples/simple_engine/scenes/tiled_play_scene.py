@@ -73,9 +73,15 @@ class TiledPlayScene(Scene):
             self.entitiy_manager.add(stone, group="obstacles")
         self.font = pygame.font.SysFont("monospace", 16)
 
-    def _new_id(self):
-        entity_id, self._next_entity_id = self._next_entity_id, self._next_entity_id + 1
-        return entity_id
+    def update(self, dt: float) -> None:
+            self.entitiy_manager.update(dt, self.map_w, self.map_h)
+            self.camera.follow(self.player, self.map_w, self.map_h)
+            collision.check_groups(
+                self.entitiy_manager.group("missiles"),
+                self.entitiy_manager.group("enemies"),
+                on_hit=self._on_missile_hit_enemy,
+            )
+            self.entitiy_manager.purge_dead()
 
     def handle_event(self, event) -> None:
         if event.type == pygame.KEYDOWN:
@@ -85,6 +91,20 @@ class TiledPlayScene(Scene):
                 self._fire_missile()
             elif event.key == pygame.K_F1:
                 self.show_hitboxes = not self.show_hitboxes
+
+    def draw(self, surface: pygame.Surface) -> None:
+        self.camera.draw_map(surface, self.map_surface)
+        self.entitiy_manager.draw(surface, self.camera, draw_order=["enemies", "player", "missiles"])
+
+        if self.show_hitboxes:
+            for group in ("enemies", "player", "missiles"):
+                collision.draw_debug_hitboxes(surface, self.camera, self.entitiy_manager.group(group))
+
+        self._draw_hud(surface)
+
+    def _new_id(self):
+        entity_id, self._next_entity_id = self._next_entity_id, self._next_entity_id + 1
+        return entity_id
 
     def _fire_missile(self) -> None:
         center_x, center_y = self.player.center()
@@ -97,30 +117,10 @@ class TiledPlayScene(Scene):
         )
         self.entitiy_manager.add(missile, group="missiles")
 
-    def update(self, dt: float) -> None:
-        self.entitiy_manager.update(dt, self.map_w, self.map_h)
-        self.camera.follow(self.player, self.map_w, self.map_h)
-        collision.check_groups(
-            self.entitiy_manager.group("missiles"),
-            self.entitiy_manager.group("enemies"),
-            on_hit=self._on_missile_hit_enemy,
-        )
-        self.entitiy_manager.purge_dead()
-
     def _on_missile_hit_enemy(self, missile, enemy) -> None:
         missile.kill()
         enemy.kill()
         print(f"Enemy '{enemy.id}' destroyed!")
-
-    def draw(self, surface: pygame.Surface) -> None:
-        self.camera.draw_map(surface, self.map_surface)
-        self.entitiy_manager.draw(surface, self.camera, draw_order=["enemies", "player", "missiles"])
-
-        if self.show_hitboxes:
-            for group in ("enemies", "player", "missiles"):
-                collision.draw_debug_hitboxes(surface, self.camera, self.entitiy_manager.group(group))
-
-        self._draw_hud(surface)
 
     def _draw_hud(self, surface: pygame.Surface) -> None:
         lines = [

@@ -10,7 +10,7 @@ EntityManager, a Scene gets ONE update loop and ONE draw loop that work
 no matter how many groups or entities exist.
 """
 import pygame
-
+from core.entities.entity import Entity
 
 class EntityManager:
     def __init__(self):
@@ -21,7 +21,7 @@ class EntityManager:
         """The live list for one group -- e.g. for collision checks."""
         return self._groups.get(group, [])
     
-    def add(self, entity, group_name: str = "default"):
+    def add(self, entity : Entity, group_name: str = "default"):
         """Register an entity under `group` and return it (handy for
         one-line `self.player = self.entities.add(Player(...), "player")`)."""
         # setdefault is a dict method that means "get this key's value, and if the key isn't there, create it first." The line in add is a compact version of this:

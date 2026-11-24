@@ -9,11 +9,11 @@ special-casing inside the main loop itself.
 
 
 class Scene:
-    def handle_event(self, event) -> None:
+    def draw(self, surface) -> None:
         pass
 
     def update(self, dt: float) -> None:
         pass
 
-    def draw(self, surface) -> None:
+    def handle_event(self, event) -> None:
         pass

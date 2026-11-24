@@ -25,7 +25,7 @@ from core.entities.enemy import Enemy
 from core.entities.missile import Missile
 from core.entities.stone import Stone
 
-LEVEL_TMJ = config.TILED_MAP / "m151_practice_stage.tmj"
+LEVEL_TMJ = config.TILED_MAP / "test_map.tmj"
 
 
 class TiledPlayScene(Scene):
@@ -74,29 +74,15 @@ class TiledPlayScene(Scene):
             self.entity_manager.add(stone, group_name="obstacles")
         self.font = pygame.font.SysFont("monospace", 16)
 
-    def _new_id(self):
-        entity_id, self._next_entity_id = self._next_entity_id, self._next_entity_id + 1
-        return entity_id
+    def draw(self, surface: pygame.Surface) -> None:
+        self.camera.draw_map(surface, self.map_surface)
+        self.entity_manager.draw(surface, self.camera, draw_order=["enemies", "player", "missiles"])
 
-    def handle_event(self, event) -> None:
-        if event.type == pygame.KEYDOWN:
-            if event.key == pygame.K_ESCAPE:
-                pygame.event.post(pygame.event.Event(pygame.QUIT))
-            elif event.key == pygame.K_SPACE:
-                self._fire_missile()
-            elif event.key == pygame.K_F1:
-                self.show_hitboxes = not self.show_hitboxes
+        if self.show_hitboxes:
+            for group in ("enemies", "player", "missiles", "obstacles"):
+                collision.draw_debug_hitboxes(surface, self.camera, self.entity_manager.group(group))
 
-    def _fire_missile(self) -> None:
-        center_x, center_y = self.player.center()
-        half_size = (config.SPRITE_W * config.MISSILE_SCALE) / 2
-        missile = Missile(
-            self._new_id(),
-            center_x - half_size, center_y - half_size,
-            self.player.direction,
-            self._missile_frames[self.player.direction],
-        )
-        self.entity_manager.add(missile, group_name="missiles")
+        self._draw_hud(surface)
 
     def update(self, dt: float) -> None:
         self.entity_manager.update(dt, self.map_w, self.map_h)
@@ -121,6 +107,30 @@ class TiledPlayScene(Scene):
 
         self.entity_manager.purge_dead()
 
+    def handle_event(self, event) -> None:
+        if event.type == pygame.KEYDOWN:
+            if event.key == pygame.K_ESCAPE:
+                pygame.event.post(pygame.event.Event(pygame.QUIT))
+            elif event.key == pygame.K_SPACE:
+                self._fire_missile()
+            elif event.key == pygame.K_F1:
+                self.show_hitboxes = not self.show_hitboxes
+
+    def _new_id(self):
+        entity_id, self._next_entity_id = self._next_entity_id, self._next_entity_id + 1
+        return entity_id
+
+    def _fire_missile(self) -> None:
+        center_x, center_y = self.player.center()
+        half_size = (config.SPRITE_W * config.MISSILE_SCALE) / 2
+        missile = Missile(
+            self._new_id(),
+            center_x - half_size, center_y - half_size,
+            self.player.direction,
+            self._missile_frames[self.player.direction],
+        )
+        self.entity_manager.add(missile, group_name="missiles")
+
     def _on_player_hit_stone(self, player, stone) -> None:
         self._touching_stone = stone
 
@@ -128,16 +138,6 @@ class TiledPlayScene(Scene):
         missile.kill()
         enemy.kill()
         print(f"Enemy '{enemy.id}' destroyed!")
-
-    def draw(self, surface: pygame.Surface) -> None:
-        self.camera.draw_map(surface, self.map_surface)
-        self.entity_manager.draw(surface, self.camera, draw_order=["enemies", "player", "missiles"])
-
-        if self.show_hitboxes:
-            for group in ("enemies", "player", "missiles", "obstacles"):
-                collision.draw_debug_hitboxes(surface, self.camera, self.entity_manager.group(group))
-
-        self._draw_hud(surface)
 
     def _draw_hud(self, surface: pygame.Surface) -> None:
         lines = [
