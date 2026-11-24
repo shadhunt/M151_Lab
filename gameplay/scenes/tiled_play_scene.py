@@ -30,8 +30,8 @@ LEVEL_TMJ = config.TILED_MAP / "m151_practice_stage.tmj"
 
 class TiledPlayScene(Scene):
     def __init__(self):
-        self.resources = ResourceLoader()
-        self.entities  = EntityManager()
+        self.resource_loader = ResourceLoader()
+        self.entity_manager  = EntityManager()
         self.show_hitboxes = False
         self._next_entity_id = 1
         self._touching_stone = None   # the Stone the player overlaps this frame, or None
@@ -39,19 +39,19 @@ class TiledPlayScene(Scene):
         tiled_map = TiledMap(LEVEL_TMJ)
 
         background = tiled_map.image_layer("Image Layer 1")
-        self.map_surface       = self.resources.load_image(background["path"])
+        self.map_surface       = self.resource_loader.load_image(background["path"])
         self.map_w, self.map_h = self.map_surface.get_size()
 
-        player_frames = self.resources.load_directional_frames(
+        player_frames = self.resource_loader.load_directional_frames(
             config.CHAR_SHEET, config.PLAYER_SHEET_COORDS, config.PLAYER_SCALE)
-        self._enemy_frames = self.resources.load_directional_frames(
+        self._enemy_frames = self.resource_loader.load_directional_frames(
             config.CHAR_SHEET, config.ENEMY_SHEET_COORDS, config.ENEMY_SCALE)
-        self._missile_frames = self.resources.load_directional_frames(
+        self._missile_frames = self.resource_loader.load_directional_frames(
             config.CHAR_SHEET, config.MISSILE_SHEET_COORDS, config.MISSILE_SCALE)
 
-        self.player = self.entities.add(
+        self.player = self.entity_manager.add(
             Player(self._new_id(), self.map_w / 2, self.map_h / 2, player_frames),
-            group="player",
+            group_name="player",
         )
         self.camera = Camera(config.SCREEN_W, config.SCREEN_H, self.player)
 
@@ -71,7 +71,7 @@ class TiledPlayScene(Scene):
         for spec in tiled_map.object_layer("obstacles"):
             stone = Stone(spec["name"] or self._new_id(),
                 spec["x"], spec["y"], spec["width"], spec["height"])
-            self.entities.add(stone, group="obstacles")
+            self.entity_manager.add(stone, group_name="obstacles")
         self.font = pygame.font.SysFont("monospace", 16)
 
     def _new_id(self):
@@ -96,14 +96,14 @@ class TiledPlayScene(Scene):
             self.player.direction,
             self._missile_frames[self.player.direction],
         )
-        self.entities.add(missile, group="missiles")
+        self.entity_manager.add(missile, group_name="missiles")
 
     def update(self, dt: float) -> None:
-        self.entities.update(dt, self.map_w, self.map_h)
+        self.entity_manager.update(dt, self.map_w, self.map_h)
         self.camera.follow(self.player, self.map_w, self.map_h)
         collision.check_groups(
-            self.entities.group("missiles"),
-            self.entities.group("enemies"),
+            self.entity_manager.group("missiles"),
+            self.entity_manager.group("enemies"),
             on_hit=self._on_missile_hit_enemy,
         )
 
@@ -112,14 +112,14 @@ class TiledPlayScene(Scene):
         previous = self._touching_stone
         self._touching_stone = None
         collision.check_groups(
-            self.entities.group("player"),
-            self.entities.group("obstacles"),
+            self.entity_manager.group("player"),
+            self.entity_manager.group("obstacles"),
             on_hit=self._on_player_hit_stone,
         )
         if self._touching_stone is not None and self._touching_stone is not previous:
             print(f"Player collided with stone '{self._touching_stone.id}'")
 
-        self.entities.purge_dead()
+        self.entity_manager.purge_dead()
 
     def _on_player_hit_stone(self, player, stone) -> None:
         self._touching_stone = stone
@@ -131,11 +131,11 @@ class TiledPlayScene(Scene):
 
     def draw(self, surface: pygame.Surface) -> None:
         self.camera.draw_map(surface, self.map_surface)
-        self.entities.draw(surface, self.camera, draw_order=["enemies", "player", "missiles"])
+        self.entity_manager.draw(surface, self.camera, draw_order=["enemies", "player", "missiles"])
 
         if self.show_hitboxes:
             for group in ("enemies", "player", "missiles", "obstacles"):
-                collision.draw_debug_hitboxes(surface, self.camera, self.entities.group(group))
+                collision.draw_debug_hitboxes(surface, self.camera, self.entity_manager.group(group))
 
         self._draw_hud(surface)
 
@@ -143,7 +143,7 @@ class TiledPlayScene(Scene):
         lines = [
             "[Tiled-loaded level]  WASD move   SPACE shoot   F1 hitboxes "
             f"({'on' if self.show_hitboxes else 'off'})   ESC quit",
-            f"enemies remaining: {self.entities.count('enemies')}",
+            f"enemies remaining: {self.entity_manager.count('enemies')}",
         ]
         stone = self._touching_stone
         if stone is not None:
