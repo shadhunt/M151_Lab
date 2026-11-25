@@ -8,8 +8,8 @@
             "scale": 0.21375,
             "selectedLayer": 0,
             "viewCenter": {
-                "x": 959.0643274853799,
-                "y": 2881.8713450292394
+                "x": 959.0643274853801,
+                "y": 2168.4210526315787
             }
         },
         "test-land.tsx": {
@@ -25,7 +25,7 @@
             }
         }
     },
-    "last.exportedFilePath": "/home/claude/Workspaces/Self-Study/Python Studies/Pygame Projects/M151_Engine/assets/maps",
+    "last.exportedFilePath": "D:/Projects/Game_Projects/Pygames/M151_Engine/assets/maps/tiled",
     "map.height": 9,
     "map.lastUsedExportFilter": "JSON map files (*.tmj *.json)",
     "map.lastUsedFormat": "json",

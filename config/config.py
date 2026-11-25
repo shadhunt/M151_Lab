@@ -37,7 +37,7 @@ SHEET_CELL_PITCH  = 33
 COLORKEY = (32, 200, 248)   # cyan in the source art -> treated as transparent
 
 # ── Gameplay tuning ───────────────────────────────────────────────────────────
-PLAYER_SCALE = 4
+PLAYER_SCALE = 1
 PLAYER_SPEED = 220           # world pixels / second
 
 ENEMY_SCALE = 3

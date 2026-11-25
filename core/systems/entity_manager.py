@@ -43,6 +43,7 @@ class EntityManager:
 
         # setdefault does the if-check and the assignment in one call, and .append(entity) runs on the list it returns
         self._groups.setdefault(group_name, []).append(entity)
+        print(f"EntityManager: added {entity.id} to group '{group_name}'")
         return entity
 
 

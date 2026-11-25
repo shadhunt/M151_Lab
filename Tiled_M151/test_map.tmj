@@ -1,4 +1,12 @@
 { "compressionlevel":-1,
+ "editorsettings":
+    {
+     "export":
+        {
+         "format":"json",
+         "target":"..\/assets\/maps\/tiled\/test_map.tmj"
+        }
+    },
  "height":9,
  "infinite":false,
  "layers":[
@@ -40,16 +48,40 @@
          "name":"obstacles",
          "objects":[
                 {
-                 "height":0,
+                 "height":15.6701893899759,
                  "id":1,
                  "name":"bush_1",
                  "opacity":1,
                  "rotation":0,
                  "type":"",
                  "visible":true,
-                 "width":0,
-                 "x":159.414042063409,
-                 "y":78.9536465418018
+                 "width":13.8620906142094,
+                 "x":151.880297164382,
+                 "y":70.8172020508528
+                }, 
+                {
+                 "height":15.0674897980538,
+                 "id":4,
+                 "name":"bush_2",
+                 "opacity":1,
+                 "rotation":0,
+                 "type":"",
+                 "visible":true,
+                 "width":15.0674897980538,
+                 "x":183.522025740295,
+                 "y":71.4199016427749
+                }, 
+                {
+                 "height":16.5742387778592,
+                 "id":5,
+                 "name":"stone_1",
+                 "opacity":1,
+                 "rotation":0,
+                 "type":"",
+                 "visible":true,
+                 "width":15.971539185937,
+                 "x":193.466569007011,
+                 "y":161.824840431098
                 }],
          "opacity":1,
          "type":"objectgroup",
@@ -58,7 +90,7 @@
          "y":0
         }],
  "nextlayerid":5,
- "nextobjectid":4,
+ "nextobjectid":6,
  "orientation":"orthogonal",
  "renderorder":"right-down",
  "tiledversion":"1.12.1",
