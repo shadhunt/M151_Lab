@@ -25,6 +25,24 @@ class Entity:
         self.draw_h  = draw_h
         self.alive   = True   # EntityManager.purge_dead() sweeps these out after update()
 
+    def from_dict(self, id, world_x: float, world_y: float, frames: dict[str, pygame.Surface]):
+        # TODO: add: attack frequency,
+        '''
+        super().id = id
+        super().world_x = float(world_x)
+        super().world_y = float(world_y)
+        '''
+
+        super().__init__(id, world_x, world_y, frames)
+
+        self.frames = frames
+        self.direction_index = 0
+        self.direction = ENEMY_PATH[self.direction_index]
+        self.movement_pattern = MovementPatternName.PATROL
+        self.scale = ENEMY_SCALE
+        self.draw_w = SPRITE_W * self.scale
+        self.draw_h = SPRITE_H * self.scale
+
     def kill(self) -> None:
         """
         Mark for removal. Actual removal happens later, in

@@ -8,7 +8,7 @@
             "scale": 0.21375,
             "selectedLayer": 0,
             "viewCenter": {
-                "x": 959.0643274853801,
+                "x": 956.7251461988305,
                 "y": 2168.4210526315787
             }
         },
@@ -17,11 +17,14 @@
             "scaleInEditor": 1
         },
         "test_map.tmj": {
+            "expandedObjectLayers": [
+                2
+            ],
             "scale": 3.3184027777777776,
-            "selectedLayer": -1,
+            "selectedLayer": 2,
             "viewCenter": {
-                "x": 159.41404206340906,
-                "y": 78.95364654180185
+                "x": 42.03829653657006,
+                "y": 198.13749084440724
             }
         }
     },
